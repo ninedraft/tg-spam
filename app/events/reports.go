@@ -383,11 +383,8 @@ func (r *userReports) banFailureNote(banErr error) string {
 
 // hasBanFailureNote reports whether a notification's last paragraph is a ban failure note
 func (r *userReports) hasBanFailureNote(text string) bool {
-	i := strings.LastIndex(text, "\n\n")
-	if i < 0 {
-		return false
-	}
-	return strings.HasPrefix(text[i+2:], banFailurePrefix)
+	_, paragraph, found := strings.CutLast(text, "\n\n")
+	return found && strings.HasPrefix(paragraph, banFailurePrefix)
 }
 
 // reportedUserMD links users and public channels; channel names without @ are plain text.
@@ -553,7 +550,7 @@ func (r *userReports) sendReportNotification(ctx context.Context, reports []stor
 	}
 
 	// extract info from first report (all reports have same message/reported user)
-	firstReport := reports[0]
+	firstReport := reports[0] //nolint:gosec // the empty-slice check above guards this index
 	msgID := firstReport.MsgID
 	chatID := firstReport.ChatID
 	reportedUserID := firstReport.ReportedUserID
@@ -634,7 +631,7 @@ func (r *userReports) updateReportNotification(_ context.Context, reports []stor
 	}
 
 	// extract info from first report (all reports have same message/reported user/admin_msg_id)
-	firstReport := reports[0]
+	firstReport := reports[0] //nolint:gosec // the empty-slice check above guards this index
 	adminMsgID := firstReport.AdminMsgID
 	msgID := firstReport.MsgID
 	chatID := firstReport.ChatID

@@ -51,6 +51,10 @@ linters:
   exclusions:
     generated: lax
     rules:
+      # Keep the release's explicit embedded literals to avoid a tree-wide style rewrite.
+      - linters:
+          - modernize
+        text: "^embedlit:"
       - linters:
           - staticcheck
         text: at least one file in a package should have a package comment
